@@ -2,6 +2,8 @@ import React, { useMemo, useState } from "react";
 import wechatQrCode from "./img/俱乐部二维码.JPG";
 import whatsappQrCode from "./img/whats app QR code.jpg";
 
+const organizerEmail = "chinesemomswa@gmail.com";
+
 const topics = [
   "ASD / ADHD 早期识别 · Early identification of ASD / ADHD",
   "儿童情绪与行为支持 · Emotional and behaviour support",
@@ -361,11 +363,11 @@ export default function FamilySupportForumRegistration() {
             {isSubmitting ? "正在提交 · Submitting..." : "提交报名 · Submit Registration"}
           </button>
           {submitError ? <p className="text-sm text-red-600 text-center">{submitError}</p> : null}
-        <div className="rounded-3xl bg-orange-50 border border-orange-100 p-6 text-gray-700 space-y-5">
+          <div className="rounded-3xl bg-orange-50 border border-orange-100 p-6 text-gray-700 space-y-5">
             <div className="text-center space-y-2">
               <p className="font-semibold text-xl text-gray-800">📮 妈妈俱乐部联系方式 · Contact Information</p>
               <p>
-                Email: <a href="mailto:chinesemomswa@gmail.com" className="text-orange-700 font-medium underline underline-offset-2">chinesemomswa@gmail.com</a>
+                Email: <a href={`mailto:${organizerEmail}`} className="text-orange-700 font-medium underline underline-offset-2">{organizerEmail}</a>
               </p>
             </div>
 
