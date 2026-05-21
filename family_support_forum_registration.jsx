@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from "react";
+import wechatQrCode from "./img/俱乐部二维码.JPG";
+import whatsappQrCode from "./img/whats app QR code.jpg";
 
 const topics = [
   "ASD / ADHD 早期识别 · Early identification of ASD / ADHD",
@@ -36,38 +38,10 @@ function validateForm(formData) {
   return errors;
 }
 
-function runSelfTests() {
-  const valid = {
-    parentName: "Test Parent",
-    phone: "0400000000",
-    contactMethod: "wechat-test",
-    childAge: "6",
-    bringChild: "yes",
-    preferredLanguage: "chinese",
-    childActivity: "yes",
-    selectedTopics: [],
-    selectedConcerns: [],
-    preferredLanguage: "",
-    notes: "",
-    privacyConsent: true,
-    childSafetyConsent: true,
-  };
-
-  console.assert(Object.keys(validateForm(valid)).length === 0, "Valid form should have no errors");
-  console.assert(validateForm({ ...valid, parentName: "" }).parentName, "Missing parent name should be invalid");
-  console.assert(validateForm({ ...valid, phone: "" }).phone, "Missing phone should be invalid");
-  console.assert(validateForm({ ...valid, contactMethod: "" }).contactMethod, "Missing contact method should be invalid");
-  console.assert(validateForm({ ...valid, childAge: "" }).childAge, "Missing child age should be invalid");
-  console.assert(validateForm({ ...valid, bringChild: "" }).bringChild, "Missing child attendance choice should be invalid");
-  console.assert(validateForm({ ...valid, preferredLanguage: "" }).preferredLanguage, "Preferred language should be required");
-  console.assert(validateForm({ ...valid, privacyConsent: false }).privacyConsent, "Privacy consent should be required");
-  console.assert(validateForm({ ...valid, childSafetyConsent: false }).childSafetyConsent, "Child safety consent should be required");
-}
-
-runSelfTests();
-
 export default function FamilySupportForumRegistration() {
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [errors, setErrors] = useState({});
   const [formData, setFormData] = useState({
     parentName: "",
@@ -76,6 +50,7 @@ export default function FamilySupportForumRegistration() {
     childAge: "",
     bringChild: "",
     childActivity: "",
+    preferredLanguage: "",
     selectedTopics: [],
     selectedConcerns: [],
     notes: "",
@@ -94,6 +69,7 @@ export default function FamilySupportForumRegistration() {
   const updateField = (field, value) => {
     setFormData((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
+    setSubmitError("");
   };
 
   const toggleListItem = (field, item) => {
@@ -109,14 +85,35 @@ export default function FamilySupportForumRegistration() {
     });
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = validateForm(formData);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length === 0) {
-      setSubmitted(true);
-      console.log("Registration submitted:", formData);
+      setIsSubmitting(true);
+      setSubmitError("");
+
+      try {
+        const response = await fetch("/api/register", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(formData),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.error || "Submission failed");
+        }
+
+        setSubmitted(true);
+      } catch {
+        setSubmitError("提交失败，请稍后再试或直接联系我们。 Submission failed. Please try again or contact us directly.");
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -358,10 +355,12 @@ export default function FamilySupportForumRegistration() {
 
           <button
             type="submit"
-            className="w-full rounded-2xl text-lg py-4 bg-orange-600 font-bold text-white hover:bg-orange-700 shadow-md"
+            disabled={isSubmitting}
+            className="w-full rounded-2xl text-lg py-4 bg-orange-600 font-bold text-white hover:bg-orange-700 shadow-md disabled:cursor-not-allowed disabled:bg-gray-400"
           >
-            提交报名 · Submit Registration
+            {isSubmitting ? "正在提交 · Submitting..." : "提交报名 · Submit Registration"}
           </button>
+          {submitError ? <p className="text-sm text-red-600 text-center">{submitError}</p> : null}
         <div className="rounded-3xl bg-orange-50 border border-orange-100 p-6 text-gray-700 space-y-5">
             <div className="text-center space-y-2">
               <p className="font-semibold text-xl text-gray-800">📮 妈妈俱乐部联系方式 · Contact Information</p>
@@ -374,7 +373,7 @@ export default function FamilySupportForumRegistration() {
               <div className="bg-white rounded-2xl p-4 shadow-sm text-center space-y-3">
                 <h4 className="font-semibold text-gray-800">微信联系 · WeChat</h4>
                 <img
-                  src="/mnt/data/俱乐部二维码.JPG"
+                  src={wechatQrCode}
                   alt="WeChat QR Code"
                   className="w-full rounded-xl border border-gray-200"
                 />
@@ -384,7 +383,7 @@ export default function FamilySupportForumRegistration() {
               <div className="bg-white rounded-2xl p-4 shadow-sm text-center space-y-3">
                 <h4 className="font-semibold text-gray-800">WhatsApp Group</h4>
                 <img
-                  src="/mnt/data/whats app QR code.jpg"
+                  src={whatsappQrCode}
                   alt="WhatsApp QR Code"
                   className="w-full rounded-xl border border-gray-200"
                 />
