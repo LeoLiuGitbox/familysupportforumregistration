@@ -21,7 +21,12 @@ function base64Url(input) {
 }
 
 function normalizePrivateKey(privateKey) {
-  return privateKey.replace(/\\n/g, "\n");
+  return privateKey
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/\\n/g, "\n")
+    .replace(/^-+BEGIN PRIVATE KEY-+/, "-----BEGIN PRIVATE KEY-----")
+    .replace(/-+END PRIVATE KEY-+$/, "-----END PRIVATE KEY-----");
 }
 
 function safeCell(value) {
@@ -153,6 +158,40 @@ async function appendRegistration(data) {
   return response.json();
 }
 
+function getSafeError(error) {
+  const message = error instanceof Error ? error.message : String(error);
+
+  if (message.includes("GOOGLE_SHEET_ID")) {
+    return "GOOGLE_SHEET_ID is not configured in Vercel.";
+  }
+
+  if (message.includes("service account environment variables")) {
+    return "GOOGLE_SERVICE_ACCOUNT_EMAIL or GOOGLE_PRIVATE_KEY is not configured in Vercel.";
+  }
+
+  if (message.includes("DECODER routines") || message.includes("unsupported") || message.includes("private key")) {
+    return "GOOGLE_PRIVATE_KEY is invalid. Check the Vercel value starts with -----BEGIN PRIVATE KEY----- and contains \\n line breaks.";
+  }
+
+  if (message.includes("SERVICE_DISABLED") || message.includes("Sheets API")) {
+    return "Google Sheets API is disabled for the service account project.";
+  }
+
+  if (message.includes("PERMISSION_DENIED") || message.includes("caller does not have permission")) {
+    return "The Google Sheet is not shared with the service account as Editor.";
+  }
+
+  if (message.includes("Unable to parse range") || message.includes("Requested entity was not found")) {
+    return "The Google Sheet ID or tab name is incorrect.";
+  }
+
+  if (message.includes("Google auth failed")) {
+    return "Google authentication failed. Check GOOGLE_SERVICE_ACCOUNT_EMAIL and GOOGLE_PRIVATE_KEY.";
+  }
+
+  return "Unable to save registration. Check Vercel function logs for details.";
+}
+
 export default async function handler(request, response) {
   if (request.method !== "POST") {
     response.setHeader("Allow", "POST");
@@ -176,6 +215,6 @@ export default async function handler(request, response) {
     return response.status(200).json({ ok: true });
   } catch (error) {
     console.error(error);
-    return response.status(500).json({ error: "Unable to save registration" });
+    return response.status(500).json({ error: getSafeError(error) });
   }
 }

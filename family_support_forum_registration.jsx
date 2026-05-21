@@ -111,8 +111,9 @@ export default function FamilySupportForumRegistration() {
         }
 
         setSubmitted(true);
-      } catch {
-        setSubmitError("提交失败，请稍后再试或直接联系我们。 Submission failed. Please try again or contact us directly.");
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Submission failed";
+        setSubmitError(`提交失败：${message} · Submission failed: ${message}`);
       } finally {
         setIsSubmitting(false);
       }
