@@ -168,7 +168,16 @@ export default function FamilySupportForumRegistration() {
           <div className="p-6 md:p-8 grid md:grid-cols-3 gap-4 text-gray-700">
             <InfoCard icon="📅" title="时间 · Date / Time" lines={["Sunday 28/06", "2:00pm – 5:00pm"]} />
             <InfoCard icon="📍" title="地点 · Venue" lines={["Shirley Strickland Pavilion", "100 Coogee Rd, Ardross"]} />
-            <InfoCard icon="🎟️" title="名额 · Places" lines={["名额有限，请提前报名", "Limited places available"]} />
+            <InfoCard
+              icon="🎟️"
+              title="报名费 · Fee"
+              lines={[
+                "报名费 $5.00，付款后报名生效",
+                "转账支付：Chinese Mums Incorporated",
+                "BSB 066 163",
+                "ACC 10826196",
+              ]}
+            />
           </div>
         </header>
 
