@@ -172,7 +172,7 @@ export default function FamilySupportForumRegistration() {
               icon="🎟️"
               title="报名费 · Fee"
               lines={[
-                "报名费 $5.00，付款后报名生效",
+                "报名费 $10.00，付款后报名生效，出席当日请携带报名确认信息（电子或纸质）可退还。",
                 "转账支付：Chinese Mums Incorporated",
                 "BSB 066 163",
                 "ACC 10826196",
