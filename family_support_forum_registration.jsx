@@ -56,6 +56,7 @@ export default function FamilySupportForumRegistration() {
     selectedTopics: [],
     selectedConcerns: [],
     notes: "",
+    promoCode: "",
     privacyConsent: false,
     childSafetyConsent: false,
   });
@@ -341,6 +342,18 @@ export default function FamilySupportForumRegistration() {
               onChange={(event) => updateField("notes", event.target.value)}
               placeholder="例如：孩子过敏、感官敏感、需要安静空间、行动不便、语言偏好，或您希望专家回答的问题。\nFor example: allergies, sensory sensitivity, need for a quiet space, mobility needs, language preference, or questions you would like speakers to answer."
             />
+          </section>
+
+          <section className="space-y-4">
+            <h3 className="text-xl font-bold text-gray-800">🎫 活动代码 · Promotion Code</h3>
+            <Field label="活动代码 · Promotion code">
+              <input
+                className="input-field"
+                value={formData.promoCode}
+                onChange={(event) => updateField("promoCode", event.target.value)}
+                placeholder="如有活动代码请填写 · Enter your promotion code if you have one"
+              />
+            </Field>
           </section>
 
           <section className="space-y-4 bg-gray-50 rounded-2xl p-4">

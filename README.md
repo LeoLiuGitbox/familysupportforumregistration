@@ -42,7 +42,7 @@ npm run build
 2. Add this header row to row 1:
 
 ```text
-Submitted At, Parent Name, Phone, Contact Method, Preferred Language, Child Age, Bring Child, Child Activity, Child Concerns, Forum Topics, Notes, Privacy Consent, Child Safety Consent, User Agent, Source URL
+Submitted At, Parent Name, Phone, Contact Method, Preferred Language, Child Age, Bring Child, Child Activity, Child Concerns, Forum Topics, Notes, Privacy Consent, Child Safety Consent, User Agent, Source URL, Promotion Code
 ```
 
 3. Create a Google Cloud service account with access to the Google Sheets API.

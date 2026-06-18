@@ -118,7 +118,7 @@ async function appendRegistration(data) {
   }
 
   const accessToken = await getAccessToken();
-  const range = encodeURIComponent(`${sheetTab}!A:O`);
+  const range = encodeURIComponent(`${sheetTab}!A:P`);
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
 
   const values = [
@@ -138,6 +138,7 @@ async function appendRegistration(data) {
       safeCell(data.childSafetyConsent),
       safeCell(data.userAgent),
       safeCell(data.sourceUrl),
+      safeCell(data.promoCode),
     ],
   ];
 
